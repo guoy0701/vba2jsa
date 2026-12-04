@@ -119,7 +119,7 @@ for (ws of vbx.each(ThisWorkbook.Worksheets)) {
 - **不保证语义等价**。这是“迁移草稿 + 待办清单”生成器，不是编译器。转出来的代码必须在 WPS 里实测。
 - 本工具在没有 WPS 的电脑上开发和测试；JSA 的对象模型细节（某些方法的参数顺序、日期在单元格里读出来是数字还是 Date、`Range.Value()` 读一片区域的返回结构）以 WPS 官方文档和实测为准，报告里凡是拿不准的都标了“请实测/请复核”。
 - “一定跑不了”的判断依据是公开资料：国产 Linux 版 WPS 只有 JS 宏，Linux 版 JSA 不支持 Shell、Dir、Open、CreateObject（ExcelHome 论坛实测帖等），WPS 官网也说调用 ActiveX、COM、Windows API 的复杂宏建议仍用 Microsoft Excel。WPS 以后版本可能补上部分能力，届时以实测为准。
-- extract 按 [MS-CFB] 和 [MS-OVBA] 公开规范从零实现，测试用的宏文件是按规范现造的（见 `examples/make_demo_xlsm.py`），**还没有拿大量真实 Office 文件验证过**。遇到读不出的文件，可以先在 Excel 的 VBA 编辑器里“导出文件”成 .bas/.cls/.frm 再体检。
+- extract 按 [MS-CFB] 和 [MS-OVBA] 公开规范从零实现，测试用的宏文件是按规范现造的（见 `examples/make_demo_xlsm.py`）；另用 XlsxWriter 3.3.5 源码包里两份真实 Excel 生成的 vbaProject.bin（`examples/vbaProject.bin`、`examples/vbaProject_custom_ui.bin`，后者由 Mac 版 Excel 生成）测过，模块名、模块种类和源码全部正确取出。**还没有拿大量真实 Office 文件验证过**。遇到读不出的文件，可以先在 Excel 的 VBA 编辑器里“导出文件”成 .bas/.cls/.frm 再体检。
 - 加了密码保护的 VBA 工程：源码本身没加密，通常照样能读出来；但请只处理你有权处理的文件。
 - 不处理 p-code（VBA 的编译缓存），也不处理 Excel 4.0 宏表（XLM）。
 - 窗体（UserForm）只体检和转代码部分，界面布局不转。
