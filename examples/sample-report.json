@@ -1,0 +1,1918 @@
+{
+  "tool": "vba2jsa",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "module": "报表汇总",
+      "kind": "standard",
+      "source": "examples/macros\\01_报表汇总.bas",
+      "lines": 32,
+      "code_lines": 28,
+      "findings": [
+        {
+          "module": "报表汇总",
+          "line": 21,
+          "tier": "rewrite",
+          "rule": "valuedefault",
+          "title": "省略了 .Value（默认属性）",
+          "code": "dst.Cells(r, 1) = ws.Name",
+          "advice": "JSA 没有默认属性，必须写 .Value2（读写都行）。转换时能看出来的地方已自动补上，请复核。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Sub/Function → function": [
+          5
+        ],
+        "Dim → let": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          10,
+          15,
+          21,
+          22,
+          23,
+          27,
+          28
+        ],
+        "For Each → for": [
+          13
+        ],
+        "If/ElseIf → if": [
+          14,
+          16
+        ],
+        "& 拼接 → +": [
+          17,
+          28,
+          30
+        ],
+        ".Value → .Value()/.Value2": [
+          22,
+          23,
+          27
+        ],
+        "MsgBox 常量 vbXxx → jsXxx": [
+          30
+        ]
+      }
+    },
+    {
+      "module": "批量填表",
+      "kind": "standard",
+      "source": "examples/macros\\02_批量填表.bas",
+      "lines": 30,
+      "code_lines": 26,
+      "findings": [
+        {
+          "module": "批量填表",
+          "line": 6,
+          "tier": "rewrite",
+          "rule": "variant",
+          "title": "没写类型或 Variant：data",
+          "code": "Dim data As Variant",
+          "advice": "JS 没有类型。数字和文字混用时 + 号会变成拼接，从单元格读出的数要用 Number() 转一下再算。"
+        },
+        {
+          "module": "批量填表",
+          "line": 9,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "数组下标（outArr）",
+          "code": "Dim outArr() As Variant",
+          "advice": "JS 数组从 0 开始。转换时按原上界多开一格（vbx.dim），原来的下标照用，循环边界不用改；但写回单元格、Join、For Each 时要注意第 0 格是空的。"
+        },
+        {
+          "module": "批量填表",
+          "line": 9,
+          "tier": "rewrite",
+          "rule": "variant",
+          "title": "没写类型或 Variant：outArr",
+          "code": "Dim outArr() As Variant",
+          "advice": "JS 没有类型。数字和文字混用时 + 号会变成拼接，从单元格读出的数要用 Number() 转一下再算。"
+        },
+        {
+          "module": "批量填表",
+          "line": 10,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "把一片单元格读进数组",
+          "code": "data = Worksheets(\"名单\").Range(\"A2:D\" & Worksheets(\"名单\").Cells(Rows.Count, 1).End(xlUp).Row).Value",
+          "advice": "VBA 读出的是从 1 开始的二维数组，JSA 是从 0 开始的 JS 数组。转换时用 vbx.from2D 补成从 1 开始，原下标照用；写回时用 vbx.to2D，请在 WPS 里实测返回结构。"
+        },
+        {
+          "module": "批量填表",
+          "line": 11,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "LBound/UBound 数组边界",
+          "code": "n = UBound(data, 1)",
+          "advice": "转换时用 vbx.UBound/vbx.LBound 保持原值；如果数组是你自己用 JS 新建的，要改成 .length - 1。"
+        },
+        {
+          "module": "批量填表",
+          "line": 12,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "ReDim 动态数组",
+          "code": "ReDim outArr(1 To n, 1 To 2)",
+          "advice": "转换时用 vbx.redim 保留原下标；ReDim Preserve 的行为（只能改最后一维）请复核。"
+        },
+        {
+          "module": "批量填表",
+          "line": 15,
+          "tier": "rewrite",
+          "rule": "with",
+          "title": "With 块",
+          "code": "With tpl",
+          "advice": "JS 没有 With。转换时已展开成临时变量（__w1 之类），请复核里面每个以点开头的成员是否都对上了。"
+        },
+        {
+          "module": "批量填表",
+          "line": 18,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": ".Range(\"D3\") = Format(data(i, 3), \"0.00\")",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "批量填表",
+          "line": 18,
+          "tier": "rewrite",
+          "rule": "valuedefault",
+          "title": "省略了 .Value（默认属性）",
+          "code": ".Range(\"D3\") = Format(data(i, 3), \"0.00\")",
+          "advice": "JSA 没有默认属性，必须写 .Value2（读写都行）。转换时能看出来的地方已自动补上，请复核。"
+        },
+        {
+          "module": "批量填表",
+          "line": 19,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": ".Range(\"B5\").Value = \"填表日期：\" & Format(Date, \"yyyy-mm-dd\")",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "批量填表",
+          "line": 19,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": ".Range(\"B5\").Value = \"填表日期：\" & Format(Date, \"yyyy-mm-dd\")",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "批量填表",
+          "line": 27,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": "ActiveWorkbook.SaveAs ThisWorkbook.Path & \"\\填好的模板_\" & Format(Now, \"yyyymmdd\") & \".xlsx\"",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "批量填表",
+          "line": 27,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "ActiveWorkbook.SaveAs ThisWorkbook.Path & \"\\填好的模板_\" & Format(Now, \"yyyymmdd\") & \".xlsx\"",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "批量填表",
+          "line": 27,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "ActiveWorkbook.SaveAs ThisWorkbook.Path & \"\\填好的模板_\" & Format(Now, \"yyyymmdd\") & \".xlsx\"",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        },
+        {
+          "module": "批量填表",
+          "line": 28,
+          "tier": "rewrite",
+          "rule": "named",
+          "title": "命名参数（:=）",
+          "code": "ActiveWorkbook.Close SaveChanges:=False",
+          "advice": "JS 不支持按名字传参。按 JSA 文档里的参数顺序改成位置参数，中间不要的参数写 undefined。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Sub/Function → function": [
+          5
+        ],
+        "Dim → let": [
+          6,
+          7,
+          8,
+          9,
+          12
+        ],
+        "& 拼接 → +": [
+          10,
+          19,
+          27
+        ],
+        ".Value → .Value()/.Value2": [
+          10,
+          16,
+          17,
+          19,
+          22,
+          25
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          10,
+          13,
+          25
+        ],
+        "For → for": [
+          14
+        ]
+      }
+    },
+    {
+      "module": "水力计算",
+      "kind": "standard",
+      "source": "examples/macros\\03_水力计算.bas",
+      "lines": 72,
+      "code_lines": 59,
+      "findings": [],
+      "mechanical": {
+        "注释": [
+          3,
+          48
+        ],
+        "Const → const": [
+          4
+        ],
+        "Sub/Function → function": [
+          6,
+          19,
+          28,
+          41,
+          46,
+          63
+        ],
+        "Select Case → if/else if": [
+          7,
+          20
+        ],
+        "^ 乘方 → Math.pow": [
+          13,
+          22,
+          23,
+          38
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          22,
+          23,
+          38,
+          43,
+          60
+        ],
+        "Dim → let": [
+          30,
+          49,
+          64
+        ],
+        "If/ElseIf → if": [
+          33,
+          42,
+          53,
+          58
+        ],
+        "For → for": [
+          51
+        ],
+        "Do/While 循环 → while": [
+          66,
+          70
+        ],
+        ".Value → .Value()/.Value2": [
+          66,
+          67
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          66,
+          67
+        ]
+      }
+    },
+    {
+      "module": "文件夹遍历",
+      "kind": "standard",
+      "source": "examples/macros\\04_文件夹遍历.bas",
+      "lines": 38,
+      "code_lines": 33,
+      "findings": [
+        {
+          "module": "文件夹遍历",
+          "line": 9,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "folder = \"D:\\报表\\2026年\\\"",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 12,
+          "tier": "blocker",
+          "rule": "dir",
+          "title": "Dir 遍历文件夹/判断文件存在",
+          "code": "f = Dir(folder & \"*.xls*\")",
+          "advice": "Linux 版 JSA 不支持 Dir。做法：让用户把要处理的文件路径列在工作表一列里，宏逐行 Workbooks.Open（需实测）；或先把多个文件手工合并成一个工作簿再处理。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 14,
+          "tier": "rewrite",
+          "rule": "named",
+          "title": "命名参数（:=）",
+          "code": "Set wb = Workbooks.Open(folder & f, ReadOnly:=True)",
+          "advice": "JS 不支持按名字传参。按 JSA 文档里的参数顺序改成位置参数，中间不要的参数写 undefined。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 18,
+          "tier": "blocker",
+          "rule": "dir",
+          "title": "Dir 遍历文件夹/判断文件存在",
+          "code": "f = Dir()",
+          "advice": "Linux 版 JSA 不支持 Dir。做法：让用户把要处理的文件路径列在工作表一列里，宏逐行 Workbooks.Open（需实测）；或先把多个文件手工合并成一个工作簿再处理。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 26,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "FileSystemObject 文件/文件夹操作",
+          "code": "Set fso = CreateObject(\"Scripting.FileSystemObject\")",
+          "advice": "Linux 版 JSA 不支持 CreateObject，也没有文件系统对象。把要处理的文件路径列在工作表一列里，用 Workbooks.Open 逐个打开（需实测）；或先手工把文件合并/导入到工作表再处理。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 27,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 fld（FileSystemObject 文件/文件夹操作）",
+          "code": "Set fld = fso.GetFolder(ThisWorkbook.Path)",
+          "advice": "Linux 版 JSA 不支持 CreateObject，也没有文件系统对象。把要处理的文件路径列在工作表一列里，用 Workbooks.Open 逐个打开（需实测）；或先手工把文件合并/导入到工作表再处理。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 29,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 fld（FileSystemObject 文件/文件夹操作）",
+          "code": "For Each sf In fld.SubFolders",
+          "advice": "Linux 版 JSA 不支持 CreateObject，也没有文件系统对象。把要处理的文件路径列在工作表一列里，用 Workbooks.Open 逐个打开（需实测）；或先手工把文件合并/导入到工作表再处理。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 34,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 fso（FileSystemObject 文件/文件夹操作）",
+          "code": "If Not fso.FileExists(ThisWorkbook.Path & \"\\说明.txt\") Then",
+          "advice": "Linux 版 JSA 不支持 CreateObject，也没有文件系统对象。把要处理的文件路径列在工作表一列里，用 Workbooks.Open 逐个打开（需实测）；或先手工把文件合并/导入到工作表再处理。"
+        },
+        {
+          "module": "文件夹遍历",
+          "line": 34,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "If Not fso.FileExists(ThisWorkbook.Path & \"\\说明.txt\") Then",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Sub/Function → function": [
+          5,
+          23
+        ],
+        "Dim → let": [
+          6,
+          7,
+          8,
+          24,
+          25
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          10,
+          15,
+          16,
+          30,
+          31
+        ],
+        "& 拼接 → +": [
+          12,
+          14,
+          34
+        ],
+        "Do/While 循环 → while": [
+          13,
+          19
+        ],
+        "For Each → for": [
+          29
+        ],
+        ".Value → .Value()/.Value2": [
+          30,
+          31
+        ],
+        "If/ElseIf → if": [
+          34
+        ]
+      }
+    },
+    {
+      "module": "ADO查询",
+      "kind": "standard",
+      "source": "examples/macros\\05_ADO查询.bas",
+      "lines": 25,
+      "code_lines": 21,
+      "findings": [
+        {
+          "module": "ADO查询",
+          "line": 8,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "ADODB 连数据库",
+          "code": "Set cn = CreateObject(\"ADODB.Connection\")",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 9,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 cn（ADODB 连数据库）",
+          "code": "cn.Open \"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=\" & ThisWorkbook.Path & \"\\台账.accdb\"",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 9,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "cn.Open \"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=\" & ThisWorkbook.Path & \"\\台账.accdb\"",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 11,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "ADODB 连数据库",
+          "code": "Set rs = CreateObject(\"ADODB.Recordset\")",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 12,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "rs.Open sql, cn, 1, 1",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 13,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "Range(\"A4\").CopyFromRecordset rs",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 15,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "Do Until rs.EOF",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 16,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "Cells(i, 5).Value = rs!金额 * 1.13",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 16,
+          "tier": "rewrite",
+          "rule": "bang",
+          "title": "! 写法（rs!字段、Sheets!名称）",
+          "code": "Cells(i, 5).Value = rs!金额 * 1.13",
+          "advice": "改成 .Item(\"名称\") 或 .Fields(\"字段\") 的写法。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 17,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "rs.MoveNext",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 20,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "rs.Close",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 21,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 cn（ADODB 连数据库）",
+          "code": "cn.Close",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 22,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 rs（ADODB 连数据库）",
+          "code": "Set rs = Nothing",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        },
+        {
+          "module": "ADO查询",
+          "line": 23,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 cn（ADODB 连数据库）",
+          "code": "Set cn = Nothing",
+          "advice": "国产 Linux 版 WPS 不能用 ADO 连 Access/SQL Server。改成先从业务系统或数据库导出 Excel/CSV，再用宏处理工作表；必须实时查库的，改由服务器端脚本出报表。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Sub/Function → function": [
+          5
+        ],
+        "Dim → let": [
+          6,
+          7
+        ],
+        "& 拼接 → +": [
+          9,
+          10
+        ],
+        ".Value → .Value()/.Value2": [
+          10,
+          16
+        ],
+        "Do/While 循环 → while": [
+          15,
+          19
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          16
+        ]
+      }
+    },
+    {
+      "module": "录入窗体",
+      "kind": "form",
+      "source": "examples/macros\\06_录入窗体.frm",
+      "lines": 42,
+      "code_lines": 25,
+      "findings": [
+        {
+          "module": "录入窗体",
+          "line": 1,
+          "tier": "blocker",
+          "rule": "userform",
+          "title": "整个模块是 VBA 窗体（UserForm）",
+          "code": "（窗体模块 录入窗体）",
+          "advice": "VBA 窗体（UserForm）不能直接带到国产 Linux 版 WPS。简单输入改用 InputBox；多字段录入改成工作表里的“录入区”加一个按钮；确需窗体，用 WPS JS 宏窗体重做并实测。下面列出的窗体代码仍可参考。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 19,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": "Me.TextBox2.Value = Format(Date, \"yyyy-mm-dd\")",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 19,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "Me.TextBox2.Value = Format(Date, \"yyyy-mm-dd\")",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 22,
+          "tier": "blocker",
+          "rule": "activex",
+          "title": "ActiveX 控件事件 CommandButton1_Click",
+          "code": "Private Sub CommandButton1_Click()",
+          "advice": "国产 Linux 版 WPS 不支持 ActiveX 控件。按钮改成“形状”并指定宏（把这段代码改成普通函数）。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 29,
+          "tier": "rewrite",
+          "rule": "with",
+          "title": "With 块",
+          "code": "With Worksheets(\"台账\")",
+          "advice": "JS 没有 With。转换时已展开成临时变量（__w1 之类），请复核里面每个以点开头的成员是否都对上了。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 36,
+          "tier": "blocker",
+          "rule": "userform",
+          "title": "加载/卸载窗体（Load/Unload）",
+          "code": "Unload Me",
+          "advice": "VBA 窗体（UserForm）不能直接带到国产 Linux 版 WPS。简单输入改用 InputBox；多字段录入改成工作表里的“录入区”加一个按钮；确需窗体，用 WPS JS 宏窗体重做并实测。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 39,
+          "tier": "blocker",
+          "rule": "activex",
+          "title": "ActiveX 控件事件 CommandButton2_Click",
+          "code": "Private Sub CommandButton2_Click()",
+          "advice": "国产 Linux 版 WPS 不支持 ActiveX 控件。按钮改成“形状”并指定宏（把这段代码改成普通函数）。"
+        },
+        {
+          "module": "录入窗体",
+          "line": 40,
+          "tier": "blocker",
+          "rule": "userform",
+          "title": "加载/卸载窗体（Load/Unload）",
+          "code": "Unload Me",
+          "advice": "VBA 窗体（UserForm）不能直接带到国产 Linux 版 WPS。简单输入改用 InputBox；多字段录入改成工作表里的“录入区”加一个按钮；确需窗体，用 WPS JS 宏窗体重做并实测。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          14
+        ],
+        "Sub/Function → function": [
+          16,
+          22,
+          39
+        ],
+        ".Value → .Value()/.Value2": [
+          19,
+          24,
+          31,
+          32,
+          33,
+          34
+        ],
+        "Dim → let": [
+          23
+        ],
+        "If/ElseIf → if": [
+          24
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          24,
+          33
+        ],
+        "MsgBox 常量 vbXxx → jsXxx": [
+          25
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          29,
+          30,
+          31,
+          32,
+          33,
+          34
+        ]
+      }
+    },
+    {
+      "module": "导出文本",
+      "kind": "standard",
+      "source": "examples/macros\\07_导出文本.bas",
+      "lines": 48,
+      "code_lines": 42,
+      "findings": [
+        {
+          "module": "导出文本",
+          "line": 8,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": "path = ThisWorkbook.Path & \"\\导出_\" & Format(Now, \"yyyymmdd_hhnnss\") & \".csv\"",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "导出文本",
+          "line": 8,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "path = ThisWorkbook.Path & \"\\导出_\" & Format(Now, \"yyyymmdd_hhnnss\") & \".csv\"",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "导出文本",
+          "line": 8,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "path = ThisWorkbook.Path & \"\\导出_\" & Format(Now, \"yyyymmdd_hhnnss\") & \".csv\"",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        },
+        {
+          "module": "导出文本",
+          "line": 9,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "FreeFile/EOF/LOF 文件句柄",
+          "code": "fn = FreeFile",
+          "advice": "同上：文件读写要改成导入/另存工作表。"
+        },
+        {
+          "module": "导出文本",
+          "line": 10,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "Open/Print #/Line Input 文本文件读写",
+          "code": "Open path For Output As #fn",
+          "advice": "Linux 版 JSA 不支持 Open 读写文件。读文本：用 WPS“数据→导入数据”把文本导进工作表，宏再处理工作表；写文本：把结果写到新工作表，另存为 CSV/TXT（需实测 SaveAs 的格式参数）。"
+        },
+        {
+          "module": "导出文本",
+          "line": 17,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "Open/Print #/Line Input 文本文件读写",
+          "code": "Print #fn, s",
+          "advice": "Linux 版 JSA 不支持 Open 读写文件。读文本：用 WPS“数据→导入数据”把文本导进工作表，宏再处理工作表；写文本：把结果写到新工作表，另存为 CSV/TXT（需实测 SaveAs 的格式参数）。"
+        },
+        {
+          "module": "导出文本",
+          "line": 19,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "Open/Print #/Line Input 文本文件读写",
+          "code": "Close #fn",
+          "advice": "Linux 版 JSA 不支持 Open 读写文件。读文本：用 WPS“数据→导入数据”把文本导进工作表，宏再处理工作表；写文本：把结果写到新工作表，另存为 CSV/TXT（需实测 SaveAs 的格式参数）。"
+        },
+        {
+          "module": "导出文本",
+          "line": 20,
+          "tier": "blocker",
+          "rule": "shell",
+          "title": "Shell 运行外部程序",
+          "code": "Shell \"notepad.exe \" & path, vbNormalFocus",
+          "advice": "Linux 版 JSA 不支持 Shell。运行外部程序/批处理的步骤要挪到 WPS 外面手工做，或另写独立脚本。"
+        },
+        {
+          "module": "导出文本",
+          "line": 25,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "FreeFile/EOF/LOF 文件句柄",
+          "code": "fn = FreeFile",
+          "advice": "同上：文件读写要改成导入/另存工作表。"
+        },
+        {
+          "module": "导出文本",
+          "line": 26,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "Open/Print #/Line Input 文本文件读写",
+          "code": "Open \"C:\\logs\\run.log\" For Input As #fn",
+          "advice": "Linux 版 JSA 不支持 Open 读写文件。读文本：用 WPS“数据→导入数据”把文本导进工作表，宏再处理工作表；写文本：把结果写到新工作表，另存为 CSV/TXT（需实测 SaveAs 的格式参数）。"
+        },
+        {
+          "module": "导出文本",
+          "line": 26,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "Open \"C:\\logs\\run.log\" For Input As #fn",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        },
+        {
+          "module": "导出文本",
+          "line": 28,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "FreeFile/EOF/LOF 文件句柄",
+          "code": "Do While Not EOF(fn)",
+          "advice": "同上：文件读写要改成导入/另存工作表。"
+        },
+        {
+          "module": "导出文本",
+          "line": 29,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "Open/Print #/Line Input 文本文件读写",
+          "code": "Line Input #fn, lineText",
+          "advice": "Linux 版 JSA 不支持 Open 读写文件。读文本：用 WPS“数据→导入数据”把文本导进工作表，宏再处理工作表；写文本：把结果写到新工作表，另存为 CSV/TXT（需实测 SaveAs 的格式参数）。"
+        },
+        {
+          "module": "导出文本",
+          "line": 35,
+          "tier": "blocker",
+          "rule": "fileio",
+          "title": "Open/Print #/Line Input 文本文件读写",
+          "code": "Close #fn",
+          "advice": "Linux 版 JSA 不支持 Open 读写文件。读文本：用 WPS“数据→导入数据”把文本导进工作表，宏再处理工作表；写文本：把结果写到新工作表，另存为 CSV/TXT（需实测 SaveAs 的格式参数）。"
+        },
+        {
+          "module": "导出文本",
+          "line": 36,
+          "tier": "blocker",
+          "rule": "fs",
+          "title": "Kill/FileCopy/MkDir 等文件系统操作",
+          "code": "Kill \"C:\\logs\\run.log\"",
+          "advice": "Linux 版 JSA 没有这些文件系统语句。删除、复制、建目录的步骤改为手工做，宏只处理表格内容。"
+        },
+        {
+          "module": "导出文本",
+          "line": 36,
+          "tier": "rewrite",
+          "rule": "winpath",
+          "title": "Windows 路径",
+          "code": "Kill \"C:\\logs\\run.log\"",
+          "advice": "国产系统是 Linux 路径（如 /home/用户名/文档/…），没有 C:\\ 和 \\\\服务器。路径改成从单元格读取，分隔符用 Application.PathSeparator 或直接写 /。"
+        },
+        {
+          "module": "导出文本",
+          "line": 41,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "Outlook 发邮件",
+          "code": "Set ol = CreateObject(\"Outlook.Application\")",
+          "advice": "国产系统上没有 Outlook。邮件群发改用单位邮件系统/OA 的批量发送功能，宏只负责把收件人和正文整理到工作表里。"
+        },
+        {
+          "module": "导出文本",
+          "line": 42,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 m（Outlook 发邮件）",
+          "code": "Set m = ol.CreateItem(0)",
+          "advice": "国产系统上没有 Outlook。邮件群发改用单位邮件系统/OA 的批量发送功能，宏只负责把收件人和正文整理到工作表里。"
+        },
+        {
+          "module": "导出文本",
+          "line": 43,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 m（Outlook 发邮件）",
+          "code": "m.To = Range(\"B1\").Value",
+          "advice": "国产系统上没有 Outlook。邮件群发改用单位邮件系统/OA 的批量发送功能，宏只负责把收件人和正文整理到工作表里。"
+        },
+        {
+          "module": "导出文本",
+          "line": 44,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 m（Outlook 发邮件）",
+          "code": "m.Subject = \"本月报表\"",
+          "advice": "国产系统上没有 Outlook。邮件群发改用单位邮件系统/OA 的批量发送功能，宏只负责把收件人和正文整理到工作表里。"
+        },
+        {
+          "module": "导出文本",
+          "line": 45,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 m（Outlook 发邮件）",
+          "code": "m.Body = \"报表已更新，请查收。\"",
+          "advice": "国产系统上没有 Outlook。邮件群发改用单位邮件系统/OA 的批量发送功能，宏只负责把收件人和正文整理到工作表里。"
+        },
+        {
+          "module": "导出文本",
+          "line": 46,
+          "tier": "blocker",
+          "rule": "createobject",
+          "title": "用到外部对象 m（Outlook 发邮件）",
+          "code": "m.Send",
+          "advice": "国产系统上没有 Outlook。邮件群发改用单位邮件系统/OA 的批量发送功能，宏只负责把收件人和正文整理到工作表里。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Sub/Function → function": [
+          5,
+          23,
+          39
+        ],
+        "Dim → let": [
+          6,
+          7,
+          24,
+          40
+        ],
+        "& 拼接 → +": [
+          8,
+          14,
+          15,
+          20
+        ],
+        "For → for": [
+          11,
+          13
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          14,
+          31
+        ],
+        "If/ElseIf → if": [
+          15,
+          30
+        ],
+        "Do/While 循环 → while": [
+          28,
+          34
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          30
+        ],
+        ".Value → .Value()/.Value2": [
+          31,
+          43
+        ]
+      }
+    },
+    {
+      "module": "字典去重",
+      "kind": "standard",
+      "source": "examples/macros\\08_字典去重.bas",
+      "lines": 46,
+      "code_lines": 40,
+      "findings": [
+        {
+          "module": "字典去重",
+          "line": 6,
+          "tier": "rewrite",
+          "rule": "variant",
+          "title": "没写类型或 Variant：k",
+          "code": "Dim d As Object, k As Variant",
+          "advice": "JS 没有类型。数字和文字混用时 + 号会变成拼接，从单元格读出的数要用 Number() 转一下再算。"
+        },
+        {
+          "module": "字典去重",
+          "line": 7,
+          "tier": "rewrite",
+          "rule": "variant",
+          "title": "没写类型或 Variant：data",
+          "code": "Dim data As Variant, i As Long, r As Long",
+          "advice": "JS 没有类型。数字和文字混用时 + 号会变成拼接，从单元格读出的数要用 Number() 转一下再算。"
+        },
+        {
+          "module": "字典去重",
+          "line": 8,
+          "tier": "rewrite",
+          "rule": "collection",
+          "title": "Collection/Dictionary 集合",
+          "code": "Dim names As New Collection",
+          "advice": "JS 用数组或 Map：c.Add x→arr.push(x)，c.Count→arr.length，c(i)→arr[i-1]（Collection 从 1 开始）；字典见 Scripting.Dictionary 那条。"
+        },
+        {
+          "module": "字典去重",
+          "line": 9,
+          "tier": "rewrite",
+          "rule": "onerror",
+          "title": "On Error 错误处理",
+          "code": "On Error GoTo 出错",
+          "advice": "JS 用 try { … } catch (e) { … }。On Error Resume Next 要逐句判断哪一句可能出错再单独包 try，不要整段吞错。"
+        },
+        {
+          "module": "字典去重",
+          "line": 10,
+          "tier": "rewrite",
+          "rule": "collection",
+          "title": "Scripting.Dictionary 字典",
+          "code": "Set d = CreateObject(\"Scripting.Dictionary\")",
+          "advice": "改用 JS 自带的 Map：d.Exists(k)→d.has(k)，d(k)=v→d.set(k, v)，d(k)→d.get(k)，d.Keys→[...d.keys()]，d.Count→d.size。"
+        },
+        {
+          "module": "字典去重",
+          "line": 10,
+          "tier": "rewrite",
+          "rule": "createobject",
+          "title": "CreateObject 本身（国产 Linux 版 JSA 不支持，但有现成替代）",
+          "code": "Set d = CreateObject(\"Scripting.Dictionary\")",
+          "advice": "convert 会自动换成 vbx 里的 JS 实现（用法和原来一样）；手改的话：改用 JS 自带的 Map：d.Exists(k)→d.has(k)，d(k)=v→d.set(k, v)，d(k)→d.get(k)，d.Keys→[...d.keys()]，d.Count→d.size。"
+        },
+        {
+          "module": "字典去重",
+          "line": 11,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "把一片单元格读进数组",
+          "code": "data = Range(\"A2:B\" & Cells(Rows.Count, 1).End(xlUp).Row).Value",
+          "advice": "VBA 读出的是从 1 开始的二维数组，JSA 是从 0 开始的 JS 数组。转换时用 vbx.from2D 补成从 1 开始，原下标照用；写回时用 vbx.to2D，请在 WPS 里实测返回结构。"
+        },
+        {
+          "module": "字典去重",
+          "line": 12,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "LBound/UBound 数组边界",
+          "code": "For i = 1 To UBound(data, 1)",
+          "advice": "转换时用 vbx.UBound/vbx.LBound 保持原值；如果数组是你自己用 JS 新建的，要改成 .length - 1。"
+        },
+        {
+          "module": "字典去重",
+          "line": 28,
+          "tier": "rewrite",
+          "rule": "err",
+          "title": "Err 对象",
+          "code": "MsgBox \"汇总出错：\" & Err.Description, vbCritical",
+          "advice": "改成 catch (e) 里的 e.message；Err.Raise 改成 throw new Error(\"…\")。"
+        },
+        {
+          "module": "字典去重",
+          "line": 32,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "数组下标（arr）",
+          "code": "Dim arr() As String, i As Long, d As Object",
+          "advice": "JS 数组从 0 开始。转换时按原上界多开一格（vbx.dim），原来的下标照用，循环边界不用改；但写回单元格、Join、For Each 时要注意第 0 格是空的。"
+        },
+        {
+          "module": "字典去重",
+          "line": 33,
+          "tier": "rewrite",
+          "rule": "collection",
+          "title": "Scripting.Dictionary 字典",
+          "code": "Set d = CreateObject(\"Scripting.Dictionary\")",
+          "advice": "改用 JS 自带的 Map：d.Exists(k)→d.has(k)，d(k)=v→d.set(k, v)，d(k)→d.get(k)，d.Keys→[...d.keys()]，d.Count→d.size。"
+        },
+        {
+          "module": "字典去重",
+          "line": 33,
+          "tier": "rewrite",
+          "rule": "createobject",
+          "title": "CreateObject 本身（国产 Linux 版 JSA 不支持，但有现成替代）",
+          "code": "Set d = CreateObject(\"Scripting.Dictionary\")",
+          "advice": "convert 会自动换成 vbx 里的 JS 实现（用法和原来一样）；手改的话：改用 JS 自带的 Map：d.Exists(k)→d.has(k)，d(k)=v→d.set(k, v)，d(k)→d.get(k)，d.Keys→[...d.keys()]，d.Count→d.size。"
+        },
+        {
+          "module": "字典去重",
+          "line": 35,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "LBound/UBound 数组边界",
+          "code": "For i = LBound(arr) To UBound(arr)",
+          "advice": "转换时用 vbx.UBound/vbx.LBound 保持原值；如果数组是你自己用 JS 新建的，要改成 .length - 1。"
+        },
+        {
+          "module": "字典去重",
+          "line": 44,
+          "tier": "blocker",
+          "rule": "userform",
+          "title": "显示/隐藏窗体 录入窗体.Show",
+          "code": "录入窗体.Show",
+          "advice": "VBA 窗体（UserForm）不能直接带到国产 Linux 版 WPS。简单输入改用 InputBox；多字段录入改成工作表里的“录入区”加一个按钮；确需窗体，用 WPS JS 宏窗体重做并实测。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Sub/Function → function": [
+          5,
+          31,
+          43
+        ],
+        "Dim → let": [
+          6,
+          7,
+          8,
+          32
+        ],
+        "& 拼接 → +": [
+          11,
+          25,
+          28
+        ],
+        ".Value → .Value()/.Value2": [
+          11,
+          21,
+          22,
+          25
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          11,
+          21,
+          22
+        ],
+        "For → for": [
+          12,
+          35
+        ],
+        "If/ElseIf → if": [
+          13,
+          36,
+          37
+        ],
+        "For Each → for": [
+          20
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          25,
+          34,
+          36,
+          37,
+          40
+        ],
+        "MsgBox 常量 vbXxx → jsXxx": [
+          28
+        ]
+      }
+    },
+    {
+      "module": "定时与API",
+      "kind": "standard",
+      "source": "examples/macros\\09_定时与API.bas",
+      "lines": 32,
+      "code_lines": 25,
+      "findings": [
+        {
+          "module": "定时与API",
+          "line": 4,
+          "tier": "rewrite",
+          "rule": "condcomp",
+          "title": "条件编译 #If",
+          "code": "#If VBA7 Then",
+          "advice": "JS 没有条件编译，只保留在国产系统上要用的那一段（通常 Win64/VBA7 分支都不要了）。"
+        },
+        {
+          "module": "定时与API",
+          "line": 5,
+          "tier": "blocker",
+          "rule": "api",
+          "title": "调用 Windows API：Sleep（kernel32）",
+          "code": "Private Declare PtrSafe Sub Sleep Lib \"kernel32\" (ByVal dwMilliseconds As LongPtr)",
+          "advice": "Sleep 暂停：Linux 版 JSA 没有，删掉或拆成两次手工运行；等待外部程序的逻辑要重新设计。"
+        },
+        {
+          "module": "定时与API",
+          "line": 6,
+          "tier": "blocker",
+          "rule": "api",
+          "title": "调用 Windows API：GetUserNameA（advapi32.dll）",
+          "code": "Private Declare PtrSafe Function GetUserNameA Lib \"advapi32.dll\" (ByVal lpBuffer As String, nSize As Long) As Long",
+          "advice": "Windows API 在国产 Linux 上不存在。弄清这个 API 是干什么用的，换成 WPS 对象模型里的办法，或者删掉这一功能。"
+        },
+        {
+          "module": "定时与API",
+          "line": 7,
+          "tier": "rewrite",
+          "rule": "condcomp",
+          "title": "条件编译 #If",
+          "code": "#Else",
+          "advice": "JS 没有条件编译，只保留在国产系统上要用的那一段（通常 Win64/VBA7 分支都不要了）。"
+        },
+        {
+          "module": "定时与API",
+          "line": 8,
+          "tier": "blocker",
+          "rule": "api",
+          "title": "调用 Windows API：Sleep（kernel32）",
+          "code": "Private Declare Sub Sleep Lib \"kernel32\" (ByVal dwMilliseconds As Long)",
+          "advice": "Sleep 暂停：Linux 版 JSA 没有，删掉或拆成两次手工运行；等待外部程序的逻辑要重新设计。"
+        },
+        {
+          "module": "定时与API",
+          "line": 9,
+          "tier": "rewrite",
+          "rule": "condcomp",
+          "title": "条件编译 #If",
+          "code": "#End If",
+          "advice": "JS 没有条件编译，只保留在国产系统上要用的那一段（通常 Win64/VBA7 分支都不要了）。"
+        },
+        {
+          "module": "定时与API",
+          "line": 14,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "下次运行 = Now + TimeValue(\"00:10:00\")",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "定时与API",
+          "line": 15,
+          "tier": "blocker",
+          "rule": "ontime",
+          "title": "Application.OnTime 定时运行",
+          "code": "Application.OnTime 下次运行, \"刷新数据\"",
+          "advice": "定时任务在国产 Linux 版 WPS 上不可用。改为人工点按钮运行，或由系统任务计划定时打开文件（需另行配置，不在宏里）。"
+        },
+        {
+          "module": "定时与API",
+          "line": 20,
+          "tier": "blocker",
+          "rule": "environ",
+          "title": "Environ 读环境变量",
+          "code": "who = Environ(\"USERNAME\")",
+          "advice": "Linux 版 JSA 没有 Environ。用户名用 Application.UserName；路径改为让用户在单元格里填。"
+        },
+        {
+          "module": "定时与API",
+          "line": 21,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": "Range(\"A1\").Value = \"刷新人：\" & who & \"  时间：\" & Format(Now, \"yyyy-mm-dd hh:mm:ss\")",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "定时与API",
+          "line": 21,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "Range(\"A1\").Value = \"刷新人：\" & who & \"  时间：\" & Format(Now, \"yyyy-mm-dd hh:mm:ss\")",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "定时与API",
+          "line": 22,
+          "tier": "blocker",
+          "rule": "api",
+          "title": "调用 Windows API：Sleep",
+          "code": "Sleep 500",
+          "advice": "Sleep 暂停：Linux 版 JSA 没有，删掉或拆成两次手工运行；等待外部程序的逻辑要重新设计。"
+        },
+        {
+          "module": "定时与API",
+          "line": 23,
+          "tier": "blocker",
+          "rule": "sendkeys",
+          "title": "SendKeys 模拟按键",
+          "code": "SendKeys \"^s\", True",
+          "advice": "模拟按键做不了也不可靠。直接调用对应的对象方法（如 .Copy/.PasteSpecial/.Calculate）代替。"
+        },
+        {
+          "module": "定时与API",
+          "line": 24,
+          "tier": "blocker",
+          "rule": "registry",
+          "title": "GetSetting/SaveSetting 读写注册表",
+          "code": "SaveSetting \"报表工具\", \"设置\", \"上次刷新\", CStr(Now)",
+          "advice": "Linux 没有注册表。设置项改存到一个隐藏工作表的单元格里。"
+        },
+        {
+          "module": "定时与API",
+          "line": 24,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "SaveSetting \"报表工具\", \"设置\", \"上次刷新\", CStr(Now)",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "定时与API",
+          "line": 29,
+          "tier": "rewrite",
+          "rule": "onerror",
+          "title": "On Error 错误处理",
+          "code": "On Error Resume Next",
+          "advice": "JS 用 try { … } catch (e) { … }。On Error Resume Next 要逐句判断哪一句可能出错再单独包 try，不要整段吞错。"
+        },
+        {
+          "module": "定时与API",
+          "line": 30,
+          "tier": "blocker",
+          "rule": "ontime",
+          "title": "Application.OnTime 定时运行",
+          "code": "Application.OnTime 下次运行, \"刷新数据\", , False",
+          "advice": "定时任务在国产 Linux 版 WPS 上不可用。改为人工点按钮运行，或由系统任务计划定时打开文件（需另行配置，不在宏里）。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3
+        ],
+        "Dim → let": [
+          11,
+          19
+        ],
+        "Sub/Function → function": [
+          13,
+          18,
+          28
+        ],
+        "& 拼接 → +": [
+          21
+        ],
+        ".Value → .Value()/.Value2": [
+          21
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          24
+        ]
+      }
+    },
+    {
+      "module": "Sheet1",
+      "kind": "document",
+      "source": "examples/macros\\10_Sheet1.cls",
+      "lines": 35,
+      "code_lines": 19,
+      "findings": [
+        {
+          "module": "Sheet1",
+          "line": 16,
+          "tier": "rewrite",
+          "rule": "events",
+          "title": "工作簿/工作表事件过程（Worksheet_Change）",
+          "code": "Private Sub Worksheet_Change(ByVal Target As Range)",
+          "advice": "JSA 也有事件，但写法不同（要在 WPS 里重新挂接），国产 Linux 版是否支持要实测。"
+        },
+        {
+          "module": "Sheet1",
+          "line": 23,
+          "tier": "rewrite",
+          "rule": "date",
+          "title": "日期函数",
+          "code": "c.Offset(0, 2).Value = Now",
+          "advice": "JS 的日期是 Date 对象，不能直接 +1 加一天；读写单元格时日期可能是数字序号也可能是 Date，要在 WPS 里实测后再定。"
+        },
+        {
+          "module": "Sheet1",
+          "line": 31,
+          "tier": "blocker",
+          "rule": "activex",
+          "title": "ActiveX 控件事件 CommandButton1_Click",
+          "code": "Private Sub CommandButton1_Click()",
+          "advice": "国产 Linux 版 WPS 不支持 ActiveX 控件。按钮改成“形状”并指定宏（把这段代码改成普通函数）。"
+        },
+        {
+          "module": "Sheet1",
+          "line": 33,
+          "tier": "blocker",
+          "rule": "activex",
+          "title": "ActiveX 控件 / MSForms 对象",
+          "code": "Me.OLEObjects(\"CheckBox1\").Object.Value = False",
+          "advice": "国产 Linux 版 WPS 不支持 ActiveX 控件。工作表上的按钮改成“形状”并指定宏；下拉框改用数据有效性；剪贴板改用单元格中转。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          14
+        ],
+        "Sub/Function → function": [
+          16,
+          31
+        ],
+        "Dim → let": [
+          17
+        ],
+        "If/ElseIf → if": [
+          18,
+          21
+        ],
+        "For Each → for": [
+          20
+        ],
+        ".Value → .Value()/.Value2": [
+          21,
+          22,
+          23,
+          33
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          21,
+          22
+        ]
+      }
+    },
+    {
+      "module": "个税计算",
+      "kind": "standard",
+      "source": "examples/macros\\11_个税计算.bas",
+      "lines": 57,
+      "code_lines": 49,
+      "findings": [],
+      "mechanical": {
+        "注释": [
+          3,
+          29
+        ],
+        "Sub/Function → function": [
+          5,
+          23,
+          30,
+          47
+        ],
+        "Dim → let": [
+          6,
+          24,
+          31,
+          32,
+          48
+        ],
+        "If/ElseIf → if": [
+          7,
+          36,
+          51
+        ],
+        "Select Case → if/else if": [
+          11
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          20,
+          26,
+          35,
+          38,
+          40,
+          51
+        ],
+        "Do/While 循环 → while": [
+          38,
+          43
+        ],
+        "& 拼接 → +": [
+          40
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          49,
+          51,
+          52,
+          53
+        ],
+        "For → for": [
+          50
+        ],
+        ".Value → .Value()/.Value2": [
+          52,
+          53
+        ]
+      }
+    },
+    {
+      "module": "清单校验",
+      "kind": "standard",
+      "source": "examples/macros\\12_清单校验.bas",
+      "lines": 48,
+      "code_lines": 41,
+      "findings": [
+        {
+          "module": "清单校验",
+          "line": 7,
+          "tier": "rewrite",
+          "rule": "like",
+          "title": "Like 模糊匹配",
+          "code": "是合法编码 = code Like \"[A-Z][A-Z]-####\"",
+          "advice": "转换时用 vbx.Like 近似实现（* ? # [ ]），请复核模式串。"
+        },
+        {
+          "module": "清单校验",
+          "line": 12,
+          "tier": "rewrite",
+          "rule": "regexp",
+          "title": "VBScript.RegExp 正则",
+          "code": "Set re = CreateObject(\"VBScript.RegExp\")",
+          "advice": "改用 JS 自带的 RegExp：re.Pattern/Global/IgnoreCase→new RegExp(pattern, \"gi\")，re.Test(s)→re.test(s)，re.Replace(s, r)→s.replace(re, r)，re.Execute(s)→s.matchAll(re)。"
+        },
+        {
+          "module": "清单校验",
+          "line": 12,
+          "tier": "rewrite",
+          "rule": "createobject",
+          "title": "CreateObject 本身（国产 Linux 版 JSA 不支持，但有现成替代）",
+          "code": "Set re = CreateObject(\"VBScript.RegExp\")",
+          "advice": "convert 会自动换成 vbx 里的 JS 实现（用法和原来一样）；手改的话：改用 JS 自带的 RegExp：re.Pattern/Global/IgnoreCase→new RegExp(pattern, \"gi\")，re.Test(s)→re.test(s)，re.Replace(s, r)→s.replace(re, r)，re.Execute(s)→s.matchAll(re)。"
+        },
+        {
+          "module": "清单校验",
+          "line": 25,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "数组下标（parts）",
+          "code": "Dim parts() As String",
+          "advice": "JS 数组从 0 开始。转换时按原上界多开一格（vbx.dim），原来的下标照用，循环边界不用改；但写回单元格、Join、For Each 时要注意第 0 格是空的。"
+        },
+        {
+          "module": "清单校验",
+          "line": 26,
+          "tier": "rewrite",
+          "rule": "onerror",
+          "title": "On Error 错误处理",
+          "code": "On Error Resume Next",
+          "advice": "JS 用 try { … } catch (e) { … }。On Error Resume Next 要逐句判断哪一句可能出错再单独包 try，不要整段吞错。"
+        },
+        {
+          "module": "清单校验",
+          "line": 32,
+          "tier": "rewrite",
+          "rule": "goto",
+          "title": "GoTo/GoSub 跳转",
+          "code": "GoTo 下一行",
+          "advice": "JS 没有 GoTo。改成 if/else、提前 return、循环里的 continue/break，或拆成小函数。"
+        },
+        {
+          "module": "清单校验",
+          "line": 35,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "LBound/UBound 数组边界",
+          "code": "If UBound(parts) <> 2 Then",
+          "advice": "转换时用 vbx.UBound/vbx.LBound 保持原值；如果数组是你自己用 JS 新建的，要改成 .length - 1。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          3,
+          6
+        ],
+        "Sub/Function → function": [
+          5,
+          10,
+          23
+        ],
+        "Dim → let": [
+          11,
+          24,
+          25
+        ],
+        "If/ElseIf → if": [
+          15,
+          29,
+          35,
+          45
+        ],
+        ".Value → .Value()/.Value2": [
+          17,
+          29,
+          34,
+          39,
+          40
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          27,
+          29,
+          30,
+          34,
+          36,
+          39,
+          40
+        ],
+        "For → for": [
+          28
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          29,
+          34,
+          39,
+          40,
+          46
+        ],
+        "& 拼接 → +": [
+          44,
+          45
+        ],
+        "MsgBox 常量 vbXxx → jsXxx": [
+          46
+        ]
+      }
+    },
+    {
+      "module": "杂项写法",
+      "kind": "standard",
+      "source": "examples/macros\\13_杂项写法.bas",
+      "lines": 88,
+      "code_lines": 79,
+      "findings": [
+        {
+          "module": "杂项写法",
+          "line": 3,
+          "tier": "rewrite",
+          "rule": "optcompare",
+          "title": "Option Compare Text 不区分大小写比较",
+          "code": "Option Compare Text",
+          "advice": "JS 字符串比较区分大小写，比较前统一 .toUpperCase()。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 5,
+          "tier": "rewrite",
+          "rule": "typeblock",
+          "title": "自定义类型 Type",
+          "code": "Private Type 测点",
+          "advice": "JS 用普通对象 {a: 0, b: \"\"} 代替。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 16,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "数组下标（名单）",
+          "code": "Public 名单() As String",
+          "advice": "JS 数组从 0 开始。转换时按原上界多开一格（vbx.dim），原来的下标照用，循环边界不用改；但写回单元格、Join、For Each 时要注意第 0 格是空的。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 18,
+          "tier": "rewrite",
+          "rule": "classmod",
+          "title": "类模块写法（Property/事件）",
+          "code": "Public Property Get 总数() As Long",
+          "advice": "改写成 JS 的 class（get/set 属性），事件改成回调函数。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 22,
+          "tier": "rewrite",
+          "rule": "classmod",
+          "title": "类模块写法（Property/事件）",
+          "code": "Public Property Let 总数(ByVal v As Long)",
+          "advice": "改写成 JS 的 class（get/set 属性），事件改成回调函数。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 26,
+          "tier": "rewrite",
+          "rule": "static",
+          "title": "Static 静态局部变量",
+          "code": "Static Sub 累加()",
+          "advice": "JS 没有静态局部变量，挪到函数外面作为模块级变量。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 32,
+          "tier": "rewrite",
+          "rule": "variant",
+          "title": "没写类型或 Variant：x",
+          "code": "Dim x As Variant",
+          "advice": "JS 没有类型。数字和文字混用时 + 号会变成拼接，从单元格读出的数要用 Number() 转一下再算。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 44,
+          "tier": "rewrite",
+          "rule": "like",
+          "title": "Like 模糊匹配",
+          "code": "Case v Like \"A*\", \"B?\": 判断 = \"字母开头\"",
+          "advice": "转换时用 vbx.Like 近似实现（* ? # [ ]），请复核模式串。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 50,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "数组下标（a）",
+          "code": "Dim a() As Long, i As Integer, s As String, d As Date, t As 测点, k",
+          "advice": "JS 数组从 0 开始。转换时按原上界多开一格（vbx.dim），原来的下标照用，循环边界不用改；但写回单元格、Join、For Each 时要注意第 0 格是空的。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 50,
+          "tier": "rewrite",
+          "rule": "variant",
+          "title": "没写类型或 Variant：k",
+          "code": "Dim a() As Long, i As Integer, s As String, d As Date, t As 测点, k",
+          "advice": "JS 没有类型。数字和文字混用时 + 号会变成拼接，从单元格读出的数要用 Number() 转一下再算。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 51,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "ReDim 动态数组",
+          "code": "ReDim a(1 To 3)",
+          "advice": "转换时用 vbx.redim 保留原下标；ReDim Preserve 的行为（只能改最后一维）请复核。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 52,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "ReDim 动态数组",
+          "code": "ReDim Preserve a(1 To UBound(a) + 2)",
+          "advice": "转换时用 vbx.redim 保留原下标；ReDim Preserve 的行为（只能改最后一维）请复核。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 52,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "LBound/UBound 数组边界",
+          "code": "ReDim Preserve a(1 To UBound(a) + 2)",
+          "advice": "转换时用 vbx.UBound/vbx.LBound 保持原值；如果数组是你自己用 JS 新建的，要改成 .length - 1。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 55,
+          "tier": "rewrite",
+          "rule": "format",
+          "title": "Format 格式化",
+          "code": "s = \"他说\"\"你好\"\"\" & vbTab & Left$(s, 2) & Format$(d, \"yyyy/mm/dd\")",
+          "advice": "转换时用 vbx.Format，只支持常见格式（0.00、#,##0、0%、yyyy-mm-dd、hh:mm:ss），其他格式要手改。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 60,
+          "tier": "rewrite",
+          "rule": "array",
+          "title": "LBound/UBound 数组边界",
+          "code": "For i = UBound(k) To LBound(k) Step -1",
+          "advice": "转换时用 vbx.UBound/vbx.LBound 保持原值；如果数组是你自己用 JS 新建的，要改成 .length - 1。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 67,
+          "tier": "rewrite",
+          "rule": "with",
+          "title": "With 块",
+          "code": "With ActiveSheet",
+          "advice": "JS 没有 With。转换时已展开成临时变量（__w1 之类），请复核里面每个以点开头的成员是否都对上了。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 68,
+          "tier": "rewrite",
+          "rule": "with",
+          "title": "With 块",
+          "code": "With .Range(\"A1\")",
+          "advice": "JS 没有 With。转换时已展开成临时变量（__w1 之类），请复核里面每个以点开头的成员是否都对上了。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 69,
+          "tier": "rewrite",
+          "rule": "valuedefault",
+          "title": "省略了 .Value（默认属性）",
+          "code": ".Value = [B2] + 1",
+          "advice": "JSA 没有默认属性，必须写 .Value2（读写都行）。转换时能看出来的地方已自动补上，请复核。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 72,
+          "tier": "rewrite",
+          "rule": "valuedefault",
+          "title": "省略了 .Value（默认属性）",
+          "code": ".Cells(1, 2) = Sheets(\"数据\").[C3]",
+          "advice": "JSA 没有默认属性，必须写 .Value2（读写都行）。转换时能看出来的地方已自动补上，请复核。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 74,
+          "tier": "rewrite",
+          "rule": "evaluate",
+          "title": "Evaluate / Application.Run / CallByName",
+          "code": "Application.Run \"别的宏\", 1",
+          "advice": "JSA 里这些写法是否可用要实测；Run 调别的工作簿里的宏在国产系统上基本不可用，改成把代码合进来。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 75,
+          "tier": "rewrite",
+          "rule": "evaluate",
+          "title": "Evaluate / Application.Run / CallByName",
+          "code": "x = Evaluate(\"SUM(1,2)\")",
+          "advice": "JSA 里这些写法是否可用要实测；Run 调别的工作簿里的宏在国产系统上基本不可用，改成把代码合进来。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 80,
+          "tier": "rewrite",
+          "rule": "goto",
+          "title": "GoTo/GoSub 跳转",
+          "code": "GoSub 子程序",
+          "advice": "JS 没有 GoTo。改成 if/else、提前 return、循环里的 continue/break，或拆成小函数。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 81,
+          "tier": "rewrite",
+          "rule": "err",
+          "title": "Err 对象",
+          "code": "Err.Raise 513, , \"自定义错误\"",
+          "advice": "改成 catch (e) 里的 e.message；Err.Raise 改成 throw new Error(\"…\")。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 82,
+          "tier": "rewrite",
+          "rule": "onerror",
+          "title": "On Error 错误处理",
+          "code": "On Error GoTo 0",
+          "advice": "JS 用 try { … } catch (e) { … }。On Error Resume Next 要逐句判断哪一句可能出错再单独包 try，不要整段吞错。"
+        },
+        {
+          "module": "杂项写法",
+          "line": 86,
+          "tier": "rewrite",
+          "rule": "goto",
+          "title": "GoTo/GoSub 跳转",
+          "code": "Return",
+          "advice": "JS 没有 GoTo。改成 if/else、提前 return、循环里的 continue/break，或拆成小函数。"
+        }
+      ],
+      "mechanical": {
+        "注释": [
+          4
+        ],
+        "Const → const": [
+          14
+        ],
+        "Dim → let": [
+          15,
+          16,
+          27,
+          32,
+          50,
+          51,
+          52
+        ],
+        "Sub/Function → function": [
+          18,
+          22,
+          26,
+          31,
+          38,
+          49
+        ],
+        "For Each → for": [
+          33
+        ],
+        "If/ElseIf → if": [
+          39,
+          40,
+          41,
+          61,
+          65
+        ],
+        "Select Case → if/else if": [
+          42
+        ],
+        "& 拼接 → +": [
+          55,
+          56
+        ],
+        "VBA 内置函数 → vbx 兼容函数": [
+          55,
+          59
+        ],
+        "^ 乘方 → Math.pow": [
+          56
+        ],
+        "For → for": [
+          60
+        ],
+        "Do/While 循环 → while": [
+          63,
+          66
+        ],
+        ".Value → .Value()/.Value2": [
+          69
+        ],
+        "Cells(i,j)/Sheets(x) → .Item(...)": [
+          72
+        ]
+      }
+    }
+  ],
+  "blockers": 52,
+  "rewrites": 84,
+  "verdict": "红：有 52 处在国产 Linux 版 WPS 上一定跑不了，不换做法就不能用"
+}
